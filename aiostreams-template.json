@@ -1,7 +1,7 @@
 {
   "metadata": {
     "id": "sportshub.live-sports",
-    "name": "SportsHub live sports",
+    "name": "SportsHub · Self-hosted with GitHub and Cloudflare",
     "description": "Configure each sports addon on its own setup page first, then paste its configured manifest URL here. Enter at least one source.",
     "author": "SportsHub",
     "category": "Sports",
@@ -30,7 +30,7 @@
       {
         "id": "stremverse",
         "name": "StremVerse",
-        "description": "Optional. Paste your addon manifest URL.",
+        "description": "Optional. Open https://stremverse1.alwaysdata.net/configure, keep Live Events enabled, and paste the URL from Generate Install Link.",
         "type": "url"
       },
       {

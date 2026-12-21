@@ -1,4 +1,4 @@
-const currentRelease = '0.3.1';
+const currentRelease = '1.0.0';
 const repo = 'https://github.com/reelhumann-glitch/sportshub';
 const form = document.querySelector('#check-update');
 const input = document.querySelector('#worker-url');
@@ -11,7 +11,7 @@ const workerName = document.querySelector('#worker-name');
 function manifestUrl(value) {
   const text = value.trim();
   const url = new URL(text.includes('://') ? text : `https://${text}`);
-  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+  if (url.protocol !== 'https:' || url.hostname === 'sportshub-hosted-beta.sportshub-live.workers.dev' || url.username || url.password || url.search || url.hash) {
     throw new Error('Invalid Worker URL');
   }
   const path = url.pathname.replace(/\/+$/, '');
@@ -36,8 +36,12 @@ async function latestRelease() {
       credentials: 'omit', signal: AbortSignal.timeout(3500)
     });
     if (response.ok) {
-      const { tag_name: tag } = await response.json();
-      if (parts(tag)) return { version: tag.replace(/^v/, ''), zip: `${repo}/archive/refs/tags/${tag}.zip` };
+      const release = await response.json();
+      const tag = release.tag_name;
+      if (parts(tag) && !olderThan(tag, currentRelease)) {
+        const bundle = release.assets?.find(asset => asset.name === `SportsHub-${tag}.zip`);
+        return { version: tag.replace(/^v/, ''), zip: bundle?.browser_download_url || `${repo}/archive/refs/tags/${tag}.zip` };
+      }
     }
   } catch { /* The known release remains available if the API is offline. */ }
   return { version: currentRelease, zip: `${repo}/archive/refs/tags/v${currentRelease}.zip`, fallback: true };
@@ -64,7 +68,7 @@ form.addEventListener('submit', async event => {
     if (!response.ok) throw new Error('Manifest is unavailable');
     const manifest = await response.json();
     if (manifest.id !== 'community.sportshub.live' || !parts(manifest.version)) {
-      notice.textContent = 'This link did not return a SportsHub manifest. Use the SportsHub link installed in Nuvio.';
+      notice.textContent = 'This link did not return a self-hosted SportsHub manifest. Use the SportsHub link installed in Nuvio.';
       return;
     }
     if (olderThan(manifest.version, release.version)) {
